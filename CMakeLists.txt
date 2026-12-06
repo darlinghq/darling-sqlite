@@ -31,6 +31,19 @@ set_target_properties(sqlite3 PROPERTIES OUTPUT_NAME "sqlite3.0")
 InstallSymlink("libsqlite3.0.dylib" "${CMAKE_INSTALL_PREFIX}/libexec/darling/usr/lib/libsqlite3.dylib")
 install(TARGETS sqlite3 DESTINATION libexec/darling/usr/lib)
 
+# The ppc slice (opt-in, see cmake/darling_ppc.cmake), from the same source
+if (DARLING_PPC)
+	darling_ppc_library(sqlite3
+		SOURCES sqlite3.c
+		OUTPUT_NAME libsqlite3.0.dylib
+		INSTALL_NAME ${DYLIB_INSTALL_NAME}
+		COMPATIBILITY_VERSION ${DYLIB_COMPAT_VERSION}
+		CURRENT_VERSION ${DYLIB_CURRENT_VERSION}
+		LIBRARIES system
+		STATIC_LIBGCC)
+	darling_ppc_merge(sqlite3 sqlite3)
+endif ()
+
 if (NOT DARLING_NO_EXECUTABLES)
 	include(darling_exe)
 	add_darling_executable(sqlite shell.c)
