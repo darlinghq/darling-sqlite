@@ -15,7 +15,9 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${_sse_flags}")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -w -nostdinc")
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D__DARWIN_UNIX03 -fPIC")
 
-add_definitions(-DHAVE_CONFIG_H -DSQLITE_ENABLE_FTS5)
+# SQLITE_ENABLE_DESERIALIZE for sqlite3_serialize/sqlite3_deserialize (exported by macOS's libsqlite3;
+# used by the iOS simulator runtime's update_dyld_sim_shared_cache)
+add_definitions(-DHAVE_CONFIG_H -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_DESERIALIZE)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/)
 
@@ -23,7 +25,8 @@ set(DYLIB_INSTALL_NAME "/usr/lib/libsqlite3.0.dylib")
 set(DYLIB_COMPAT_VERSION "9.0.0")
 set(DYLIB_CURRENT_VERSION "252.0.0")
 
-add_darling_library(sqlite3 SHARED sqlite3.c)
+add_darling_library(sqlite3 SHARED sqlite3.c apple_exec_b.c)
+set_source_files_properties(apple_exec_b.c PROPERTIES COMPILE_FLAGS -fblocks)
 make_fat(sqlite3)
 target_link_libraries(sqlite3 system)
 set_target_properties(sqlite3 PROPERTIES OUTPUT_NAME "sqlite3.0")
