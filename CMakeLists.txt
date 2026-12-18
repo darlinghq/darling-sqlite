@@ -27,6 +27,8 @@ set(DYLIB_CURRENT_VERSION "252.0.0")
 
 add_darling_library(sqlite3 SHARED sqlite3.c apple_exec_b.c)
 set_source_files_properties(apple_exec_b.c PROPERTIES COMPILE_FLAGS -fblocks)
+# SQLite's Unix VFS can use libSystem usleep for millisecond busy retries.
+target_compile_definitions(sqlite3 PRIVATE HAVE_USLEEP=1)
 make_fat(sqlite3)
 target_link_libraries(sqlite3 system)
 set_target_properties(sqlite3 PROPERTIES OUTPUT_NAME "sqlite3.0")
