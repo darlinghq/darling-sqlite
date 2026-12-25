@@ -18,6 +18,10 @@ set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D__DARWIN_UNIX03 -fPIC")
 # SQLITE_ENABLE_DESERIALIZE for sqlite3_serialize/sqlite3_deserialize (exported by macOS's libsqlite3;
 # used by the iOS simulator runtime's update_dyld_sim_shared_cache)
 add_definitions(-DHAVE_CONFIG_H -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_DESERIALIZE)
+# macOS's libsqlite3 is built with this value (PRAGMA compile_options on 10.14.4 and 26.7.3): a connection to a
+# database in WAL mode uses synchronous=NORMAL unless it sets the pragma, so commits don't wait for the disk; only
+# checkpoints do. System daemons and applications make many small transactions with that in mind.
+add_definitions(-DSQLITE_DEFAULT_WAL_SYNCHRONOUS=1)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/)
 
