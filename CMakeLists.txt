@@ -25,7 +25,7 @@ set(DYLIB_INSTALL_NAME "/usr/lib/libsqlite3.0.dylib")
 set(DYLIB_COMPAT_VERSION "9.0.0")
 set(DYLIB_CURRENT_VERSION "252.0.0")
 
-add_darling_library(sqlite3 SHARED sqlite3.c sqlite3_see.c apple_exec_b.c)
+add_darling_library(sqlite3 SHARED sqlite3.c sqlite3_see.c apple_exec_b.c vtab_in.c)
 set_source_files_properties(apple_exec_b.c PROPERTIES COMPILE_FLAGS -fblocks)
 # SQLite's Unix VFS can use libSystem usleep for millisecond busy retries.
 target_compile_definitions(sqlite3 PRIVATE HAVE_USLEEP=1)
@@ -39,7 +39,7 @@ install(TARGETS sqlite3 DESTINATION libexec/darling/usr/lib)
 # The ppc slice (opt-in, see cmake/darling_ppc.cmake), from the same source
 if (DARLING_PPC)
 	darling_ppc_library(sqlite3
-		SOURCES sqlite3.c sqlite3_see.c
+		SOURCES sqlite3.c sqlite3_see.c vtab_in.c
 		OUTPUT_NAME libsqlite3.0.dylib
 		INSTALL_NAME ${DYLIB_INSTALL_NAME}
 		COMPATIBILITY_VERSION ${DYLIB_COMPAT_VERSION}
