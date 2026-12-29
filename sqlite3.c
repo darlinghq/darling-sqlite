@@ -37081,7 +37081,16 @@ static int full_fsync(int fd, int fullSync, int dataOnly){
   if( fullSync ){
     rc = osFcntl(fd, F_FULLFSYNC, 0);
   }else{
+#ifdef F_BARRIERFSYNC
+    /* DARLING: plain fsync() doesn't wait for the drive (darling-xnu,
+    ** fsync.c), and without an order between the writes a journal cannot
+    ** protect the database from a power failure. F_BARRIERFSYNC gives that
+    ** order. If it fails, fsync() is used as below.
+    */
+    rc = osFcntl(fd, F_BARRIERFSYNC, 0);
+#else
     rc = 1;
+#endif
   }
   /* If the FULLFSYNC failed, fall back to attempting an fsync().
   ** It shouldn't be possible for fullfsync to fail on the local 
